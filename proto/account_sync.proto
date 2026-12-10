@@ -1,0 +1,28 @@
+syntax = "proto3";
+package gateway.v1;
+
+// Внутренний RPC. Адаптер обязан аутентифицировать отправителя
+// и проверить, что он вправе обновлять именно эту учётную запись.
+service AccountSync {
+  rpc Apply(AccountSnapshot) returns (ApplyResponse);
+}
+
+message AccountSnapshot {
+  string account_id = 1;
+  // Полный снимок, не частичное обновление. Допустимый диапазон: 1..2^64−1.
+  uint64 revision = 2;
+  bool enabled = 3;
+  repeated uint32 grants = 4;
+}
+
+message ApplyResponse {
+  enum Result {
+    RESULT_UNSPECIFIED = 0;
+    APPLIED = 1;
+    STALE = 2;
+    DUPLICATE = 3;
+    CONFLICT = 4;
+    INVALID = 5;
+  }
+  Result result = 1;
+}
